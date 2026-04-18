@@ -1,4 +1,4 @@
-/** Categorías sugeridas al crear tareas (la prueba permite categorizar libremente). */
+/** Valores por defecto al crear una tarea (puedes ampliarlos si quieres). */
 export const TASK_CATEGORY_PRESETS = [
   'general',
   'trabajo',

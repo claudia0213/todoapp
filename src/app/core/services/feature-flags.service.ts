@@ -7,18 +7,13 @@ import {
 } from 'firebase/remote-config';
 import { environment } from '../../../environments/environment';
 
-/**
- * Feature flags vía Firebase Remote Config.
- * Parámetro en consola: `show_category_filter` (boolean, default true).
- */
+/** Flags remotos (Firebase). Ejemplo: `show_category_filter` en la consola. */
 @Injectable({
   providedIn: 'root',
 })
 export class FeatureFlagsService {
-  /** Si es false, se oculta el filtro por categoría (UI más simple). */
   readonly showCategoryFilter = signal(true);
 
-  /** Carga remota al arranque; si Firebase no está configurado, mantiene defaults. */
   async loadRemoteConfig(): Promise<void> {
     if (!this.isFirebaseConfigured()) {
       return;

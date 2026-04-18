@@ -1,4 +1,4 @@
-/* ---------- Layout página (fondo + listas tipo tarjeta, diseño referencia) ---------- */
+/* Pantalla de tareas: fondo, tarjetas, filtro, fila título+badge y colores de categoría. */
 :host {
   display: block;
 }
@@ -7,7 +7,6 @@ ion-content.task-page-content {
   --background: #f0f2f6;
 }
 
-/* Formulario alta: tarjeta como el listado */
 ion-item.task-form-card {
   --background: #ffffff;
   --border-radius: 12px;
@@ -20,7 +19,6 @@ ion-item.task-form-card {
   border: 1px solid rgba(15, 23, 42, 0.06);
 }
 
-/* Lista: sin líneas full-bleed; tarjetas separadas */
 ion-list.task-list {
   --background: transparent;
   background: transparent;
@@ -53,8 +51,6 @@ ion-list.task-list ion-item.task-list-empty {
   margin: 24px 8px;
 }
 
-/* ---------- Filtro: ion-segment responsive ---------- */
-
 .filter-toolbar {
   --min-height: 52px;
   --padding-start: max(12px, env(safe-area-inset-left));
@@ -72,7 +68,6 @@ ion-list.task-list ion-item.task-list-empty {
   contain: layout style;
 }
 
-/* El segmento ocupa el ancho del content y el scroll horizontal queda dentro */
 .filter-toolbar ion-segment.filter-segment {
   width: 100%;
   max-width: 100%;
@@ -80,7 +75,6 @@ ion-list.task-list ion-item.task-list-empty {
   margin-inline: 0;
 }
 
-/* Scrollable: Ionic ya pone overflow-x; evitamos que el host empuje el viewport */
 .filter-toolbar ion-segment.filter-segment::part(native) {
   max-width: 100%;
 }
@@ -110,7 +104,6 @@ ion-list.task-list ion-item.task-list-empty {
   }
 }
 
-/* Fila título + badge en la misma línea (referencia tipo tarjeta) */
 .task-row-label {
   width: 100%;
   margin: 0;
@@ -160,7 +153,6 @@ ion-list.task-list ion-item.task-list-empty {
   outline-offset: 2px;
 }
 
-/* Badges categoría: pastillas claras (tipo diseño referencia) */
 ion-badge.cat-badge-trabajo {
   --background: #dcfce7;
   --color: #166534;

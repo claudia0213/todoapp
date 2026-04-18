@@ -1,5 +1,6 @@
 import type { FirebaseWebConfig } from './environment.interface';
 
+/** Misma forma que `environment.ts`; aquí van las claves de producción. */
 export const environment = {
   production: true,
   firebase: {

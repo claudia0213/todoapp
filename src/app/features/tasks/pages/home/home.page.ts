@@ -68,7 +68,7 @@ export class HomePage implements OnInit {
   newTask = '';
   newTaskCategory: string = TASK_CATEGORY_PRESETS[0];
 
-  /** Valor del `ion-segment` (sincronizado con el servicio; Ionic actualiza mal solo con `async`). */
+  /** Ligado al filtro del servicio (el segment necesita este modelo, no solo el async). */
   segmentFilter: string = 'all';
 
   readonly filteredTasks$ = this.taskService.filteredTasks$;
@@ -117,7 +117,7 @@ export class HomePage implements OnInit {
     this.cdr.markForCheck();
   }
 
-  /** Reclasificar: selector solo al crear; aquí se elige categoría vía action sheet. */
+  /** Cambiar categoría desde la lista (menú inferior; al crear sigues usando el select). */
   async openChangeCategory(task: Task): Promise<void> {
     const cats = this.categoryOptionsFor(task);
     const sheet = await this.actionSheetCtrl.create({
@@ -141,7 +141,6 @@ export class HomePage implements OnInit {
     return Array.from(set).filter(Boolean).sort();
   }
 
-  /** trabajo → verdes, personal → azules, general → naranjas; otras → neutro. */
   badgeClassForCategory(category: string): string {
     switch (category.toLowerCase()) {
       case 'trabajo':

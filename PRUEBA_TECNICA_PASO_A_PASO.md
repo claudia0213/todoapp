@@ -29,8 +29,8 @@ Así el documento sigue siendo una **guía fiel** al código sin convertirlo en 
 
 | Requisito | Dónde está |
 |-----------|------------|
-| CRUD + categorías | `task.service.ts`, `home.page.*`, `task.model.ts` |
-| Local + filtro | `task.service.ts` (`persist`, `filteredTasks$`, reset a `all` si lista vacía) |
+| CRUD + categorías | `task.service.ts` (aplicación), `domain/*`, `home.page.*` |
+| Local + filtro | `LocalTaskRepository` + `task.service.ts` |
 | UI listado | Badges con colores por categoría; sin `ion-select` por fila en la lista |
 | Reclasificar | `ActionSheetController` + `openChangeCategory` en `home.page.ts` |
 | Cordova | `config.xml`, `platforms/*`, `package.json` |
@@ -40,14 +40,28 @@ Así el documento sigue siendo una **guía fiel** al código sin convertirlo en 
 
 ---
 
-## Bloque 1 — Dominio y persistencia (`TaskService`)
+## Arquitectura limpia (feature `tasks`)
 
-1. **Modelo** (`task.model.ts`): `id`, `title`, `completed`, `category`, `createdAt`.
-2. **Servicio** (`task.service.ts`):
-   - `create` / `update` / `delete` / `getById` / `getAll`.
-   - `tasks$`, `hasTasks$`, `categoryFilter$`, `filteredTasks$`, `filterSegmentCategories$` (presets + categorías que aparecen en datos).
-   - **localStorage** clave `todoApp.tasks`; al persistir con **0 tareas**, el filtro vuelve a **`all`**.
-3. **Presets** (`core/constants/task-categories.ts`): `general`, `trabajo`, `personal`.
+| Capa | Rol | Carpetas / archivos |
+|------|-----|----------------------|
+| **Dominio** | Entidades y reglas sin Ionic ni `localStorage` | `domain/task.entity.ts`, `domain/category-filter.ts` (funciones puras), `domain/task-repository.port.ts` (interfaz) |
+| **Aplicación** | Orquestación y estado reactivo expuesto a la UI | `services/task.service.ts` (inyecta el puerto) |
+| **Infraestructura** | Detalle de persistencia (ahora `localStorage`) | `infrastructure/local-task.repository.ts` |
+| **Presentación** | Ionic, plantillas, action sheet | `pages/home/*` |
+
+- **Inversión de dependencias**: el token `TASK_REPOSITORY` se enlaza a `LocalTaskRepository` en `main.ts`. Para tests o otro backend, se puede sustituir el `useClass` / `useValue`.
+- **`models/task.model.ts`** reexporta el tipo `Task` desde dominio para no romper imports antiguos.
+
+---
+
+## Bloque 1 — Dominio y persistencia
+
+1. **Entidad** (`domain/task.entity.ts`): `Task`, `createNewTask()`.
+2. **Reglas de filtro** (`domain/category-filter.ts`): `filterTasksByCategory`, `distinctCategories`, `mergePresetAndStoredCategories` (funciones puras).
+3. **Puerto** `TaskRepositoryPort`: `loadAll` / `saveAll`.
+4. **Implementación** `LocalTaskRepository`: clave `todoApp.tasks`, serialización JSON.
+5. **Servicio de aplicación** (`task.service.ts`): `BehaviorSubject`, CRUD, al persistir con **0 tareas** resetea el filtro a **`all`**.
+6. **Presets** (`core/constants/task-categories.ts`): `general`, `trabajo`, `personal`.
 
 ---
 
@@ -131,4 +145,4 @@ Rutas de salida y copia a `entregables/`: ver `entregables/README.txt`.
 
 ---
 
-*Última revisión del contenido frente al código: 2026-04-18.*
+*Última revisión del contenido frente al código: 2026-04-18 (capas dominio / infra / aplicación).*

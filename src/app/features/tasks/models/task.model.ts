@@ -1,7 +1,2 @@
-export interface Task {
-    id: string;
-    title: string;
-    completed: boolean;
-    category: string;
-    createdAt: Date;
-  }
+/** Reexport desde dominio (compatibilidad con imports existentes). */
+export type { Task } from '../domain/task.entity';

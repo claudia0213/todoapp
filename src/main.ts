@@ -11,12 +11,16 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalo
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { FeatureFlagsService } from './app/core/services/feature-flags.service';
+import { TASK_REPOSITORY } from './app/features/tasks/domain/task-repository.token';
+import { LocalTaskRepository } from './app/features/tasks/infrastructure/local-task.repository';
 
 bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
+    { provide: TASK_REPOSITORY, useClass: LocalTaskRepository },
+    // Firebase Remote Config (si está configurado en environment).
     provideAppInitializer(async () => {
       await inject(FeatureFlagsService).loadRemoteConfig();
     }),

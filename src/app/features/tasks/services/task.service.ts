@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import {
   BehaviorSubject,
   Observable,
@@ -8,74 +8,63 @@ import {
   shareReplay,
 } from 'rxjs';
 import { TASK_CATEGORY_PRESETS } from '../../../core/constants/task-categories';
-import { Task } from '../models/task.model';
+import {
+  type CategoryFilter,
+  distinctCategories,
+  filterTasksByCategory,
+  mergePresetAndStoredCategories,
+} from '../domain/category-filter';
+import { TASK_REPOSITORY } from '../domain/task-repository.token';
+import type { TaskRepositoryPort } from '../domain/task-repository.port';
+import { createNewTask, type Task } from '../domain/task.entity';
 
-const STORAGE_KEY = 'todoApp.tasks';
-
-/** Filtro de lista: todas las tareas o una categoría concreta. */
-export type CategoryFilter = 'all' | string;
-
+/** Casos de uso de tareas: estado reactivo, orquestación y filtros (la persistencia va al puerto). */
 @Injectable({
   providedIn: 'root',
 })
 export class TaskService {
   private readonly tasksSubject = new BehaviorSubject<Task[]>(
-    this.loadFromStorage()
+    this.repository.loadAll()
   );
 
   private readonly categoryFilterSubject = new BehaviorSubject<CategoryFilter>(
     'all'
   );
 
-  /** Lista completa (reactiva). */
   readonly tasks$ = this.tasksSubject.asObservable();
 
-  /** Hay al menos una tarea (p. ej. para mostrar u ocultar el filtro por categoría). */
   readonly hasTasks$: Observable<boolean> = this.tasks$.pipe(
     map((tasks) => tasks.length > 0),
     distinctUntilChanged(),
     shareReplay({ bufferSize: 1, refCount: true })
   );
 
-  /** Filtro de categoría activo. */
   readonly categoryFilter$: Observable<CategoryFilter> =
     this.categoryFilterSubject.asObservable();
 
-  /** Tareas visibles según el filtro (evita filtrar en cada plantilla). */
   readonly filteredTasks$: Observable<Task[]> = combineLatest([
     this.tasks$,
     this.categoryFilter$,
   ]).pipe(
-    map(([tasks, cat]) =>
-      cat === 'all' ? tasks : tasks.filter((t) => t.category === cat)
-    ),
+    map(([tasks, cat]) => filterTasksByCategory(tasks, cat)),
     shareReplay({ bufferSize: 1, refCount: true })
   );
 
-  /** Categorías distintas presentes en los datos. */
   readonly distinctCategories$: Observable<string[]> = this.tasks$.pipe(
+    map((tasks) => distinctCategories(tasks)),
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+
+  readonly filterSegmentCategories$: Observable<string[]> = this.tasks$.pipe(
     map((tasks) =>
-      [...new Set(tasks.map((t) => t.category))].filter(Boolean).sort()
+      mergePresetAndStoredCategories(tasks, TASK_CATEGORY_PRESETS)
     ),
     shareReplay({ bufferSize: 1, refCount: true })
   );
 
-  /**
-   * Opciones del filtro (segmento): siempre incluye los presets para que el filtro
-   * sea usable aunque no haya tareas; añade cualquier categoría extra guardada.
-   */
-  readonly filterSegmentCategories$: Observable<string[]> = this.tasks$.pipe(
-    map((tasks) => {
-      const set = new Set<string>([...TASK_CATEGORY_PRESETS]);
-      tasks.forEach((t) => {
-        if (t.category) {
-          set.add(t.category);
-        }
-      });
-      return Array.from(set).sort();
-    }),
-    shareReplay({ bufferSize: 1, refCount: true })
-  );
+  constructor(
+    @Inject(TASK_REPOSITORY) private readonly repository: TaskRepositoryPort
+  ) {}
 
   getAll(): Task[] {
     return [...this.tasksSubject.value];
@@ -90,11 +79,7 @@ export class TaskService {
   }
 
   create(input: Omit<Task, 'id' | 'createdAt'>): Task {
-    const task: Task = {
-      ...input,
-      id: crypto.randomUUID(),
-      createdAt: new Date(),
-    };
+    const task = createNewTask(input);
     const next = [...this.tasksSubject.value, task];
     this.persist(next);
     return task;
@@ -131,67 +116,8 @@ export class TaskService {
     if (tasks.length === 0) {
       this.categoryFilterSubject.next('all');
     }
-    this.saveToStorage(tasks);
-  }
-
-  private loadFromStorage(): Task[] {
-    if (typeof localStorage === 'undefined') {
-      return [];
-    }
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        return [];
-      }
-      const parsed = JSON.parse(raw) as unknown;
-      if (!Array.isArray(parsed)) {
-        return [];
-      }
-      return parsed
-        .map((item) => {
-          try {
-            return this.parseTask(item);
-          } catch {
-            return null;
-          }
-        })
-        .filter((t): t is Task => t !== null);
-    } catch {
-      return [];
-    }
-  }
-
-  private saveToStorage(tasks: Task[]): void {
-    if (typeof localStorage === 'undefined') {
-      return;
-    }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    } catch {
-      // p. ej. cuota excedida o modo privado
-    }
-  }
-
-  private parseTask(raw: unknown): Task {
-    if (!raw || typeof raw !== 'object') {
-      throw new Error('Tarea inválida');
-    }
-    const o = raw as Record<string, unknown>;
-    const created = o['createdAt'];
-    const createdAt =
-      created instanceof Date
-        ? created
-        : new Date(
-            typeof created === 'string' || typeof created === 'number'
-              ? created
-              : Date.now()
-          );
-    return {
-      id: String(o['id'] ?? ''),
-      title: String(o['title'] ?? ''),
-      completed: Boolean(o['completed']),
-      category: String(o['category'] ?? ''),
-      createdAt,
-    };
+    this.repository.saveAll(tasks);
   }
 }
+
+export type { CategoryFilter } from '../domain/category-filter';
