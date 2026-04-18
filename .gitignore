@@ -53,6 +53,10 @@ yarn-error.log
 .history/*
 
 
+# Binarios de entrega (generar con scripts cordova)
+/entregables/*.apk
+/entregables/*.ipa
+
 # Miscellaneous
 /.angular
 /.angular/cache

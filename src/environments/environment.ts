@@ -1,16 +1,20 @@
 // This file can be replaced during build by using the `fileReplacements` array.
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
-// The list of file replacements can be found in `angular.json`.
 
-export const environment = {
-  production: false
-};
+import type { FirebaseWebConfig } from './environment.interface';
 
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
+/**
+ * Sustituye por las credenciales de tu proyecto Firebase (Consola → Ajustes del proyecto).
+ * Mientras `apiKey` sea el placeholder, Remote Config no se inicializa y los flags usan valores por defecto.
  */
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.
+export const environment = {
+  production: false,
+  firebase: {
+    apiKey: 'REPLACE_ME',
+    authDomain: 'REPLACE_ME.firebaseapp.com',
+    projectId: 'REPLACE_ME',
+    storageBucket: 'REPLACE_ME.appspot.com',
+    messagingSenderId: 'REPLACE_ME',
+    appId: '1:REPLACE_ME:web:REPLACE_ME',
+  } satisfies FirebaseWebConfig,
+};

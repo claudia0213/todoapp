@@ -7,9 +7,16 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:web": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "cordova:prepare": "npm run build:web && cordova prepare",
+    "cordova:run:android": "npm run build:web && cordova run android",
+    "cordova:build:android": "npm run build:web && cordova build android",
+    "cordova:build:android:release": "npm run build:web && cordova build android --release",
+    "cordova:run:ios": "npm run build:web && cordova run ios",
+    "cordova:build:ios": "npm run build:web && cordova build ios"
   },
   "private": true,
   "dependencies": {
@@ -22,6 +29,7 @@
     "@angular/platform-browser-dynamic": "^20.0.0",
     "@angular/router": "^20.0.0",
     "@ionic/angular": "^8.0.0",
+    "firebase": "^12.12.0",
     "ionicons": "^7.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
@@ -34,13 +42,16 @@
     "@angular-eslint/eslint-plugin-template": "^20.0.0",
     "@angular-eslint/schematics": "^20.0.0",
     "@angular-eslint/template-parser": "^20.0.0",
-    "@angular/cli": "^20.0.0",
+    "@angular/cli": "20.3.24",
     "@angular/compiler-cli": "^20.0.0",
     "@angular/language-service": "^20.0.0",
     "@ionic/angular-toolkit": "^12.0.0",
     "@types/jasmine": "~5.1.0",
     "@typescript-eslint/eslint-plugin": "^8.18.0",
     "@typescript-eslint/parser": "^8.18.0",
+    "cordova": "^13.0.0",
+    "cordova-android": "^15.0.0",
+    "cordova-ios": "^8.0.1",
     "eslint": "^9.16.0",
     "eslint-plugin-import": "^2.29.1",
     "eslint-plugin-jsdoc": "^48.2.1",
@@ -53,5 +64,11 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "typescript": "~5.9.0"
+  },
+  "cordova": {
+    "platforms": [
+      "android",
+      "ios"
+    ]
   }
 }

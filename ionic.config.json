@@ -1,5 +1,7 @@
 {
-  "name": "ionic-app-base",
-  "integrations": {},
+  "name": "todoApp",
+  "integrations": {
+    "cordova": {}
+  },
   "type": "angular-standalone"
 }
