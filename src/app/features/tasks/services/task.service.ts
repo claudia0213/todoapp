@@ -3,9 +3,11 @@ import {
   BehaviorSubject,
   Observable,
   combineLatest,
+  distinctUntilChanged,
   map,
   shareReplay,
 } from 'rxjs';
+import { TASK_CATEGORY_PRESETS } from '../../../core/constants/task-categories';
 import { Task } from '../models/task.model';
 
 const STORAGE_KEY = 'todoApp.tasks';
@@ -28,6 +30,13 @@ export class TaskService {
   /** Lista completa (reactiva). */
   readonly tasks$ = this.tasksSubject.asObservable();
 
+  /** Hay al menos una tarea (p. ej. para mostrar u ocultar el filtro por categoría). */
+  readonly hasTasks$: Observable<boolean> = this.tasks$.pipe(
+    map((tasks) => tasks.length > 0),
+    distinctUntilChanged(),
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+
   /** Filtro de categoría activo. */
   readonly categoryFilter$: Observable<CategoryFilter> =
     this.categoryFilterSubject.asObservable();
@@ -43,11 +52,28 @@ export class TaskService {
     shareReplay({ bufferSize: 1, refCount: true })
   );
 
-  /** Categorías distintas presentes en los datos (para segmentos/chips). */
+  /** Categorías distintas presentes en los datos. */
   readonly distinctCategories$: Observable<string[]> = this.tasks$.pipe(
     map((tasks) =>
       [...new Set(tasks.map((t) => t.category))].filter(Boolean).sort()
     ),
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
+
+  /**
+   * Opciones del filtro (segmento): siempre incluye los presets para que el filtro
+   * sea usable aunque no haya tareas; añade cualquier categoría extra guardada.
+   */
+  readonly filterSegmentCategories$: Observable<string[]> = this.tasks$.pipe(
+    map((tasks) => {
+      const set = new Set<string>([...TASK_CATEGORY_PRESETS]);
+      tasks.forEach((t) => {
+        if (t.category) {
+          set.add(t.category);
+        }
+      });
+      return Array.from(set).sort();
+    }),
     shareReplay({ bufferSize: 1, refCount: true })
   );
 
@@ -102,6 +128,9 @@ export class TaskService {
 
   private persist(tasks: Task[]): void {
     this.tasksSubject.next(tasks);
+    if (tasks.length === 0) {
+      this.categoryFilterSubject.next('all');
+    }
     this.saveToStorage(tasks);
   }
 

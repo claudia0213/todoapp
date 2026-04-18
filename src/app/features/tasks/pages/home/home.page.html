@@ -1,26 +1,30 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>To‑Do</ion-title>
+    <ion-title>Mis tareas</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="task-page-content">
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Tareas</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  @if (featureFlags.showCategoryFilter()) {
-    <ion-toolbar>
+  @if (hasTasks$ | async) {
+    <ion-toolbar class="filter-toolbar">
       <ion-segment
-        [value]="(categoryFilter$ | async) ?? 'all'"
-        (ionChange)="onFilterChange($event)"
+        class="filter-segment"
+        scrollable="true"
+        name="taskCategoryFilter"
+        [(ngModel)]="segmentFilter"
+        (ionChange)="onFilterSegmentChange($event)"
+        aria-label="Filtrar por categoría"
       >
         <ion-segment-button value="all">
           <ion-label>Todas</ion-label>
         </ion-segment-button>
-        @for (c of (distinctCategories$ | async) ?? []; track c) {
+        @for (c of (filterSegmentCategories$ | async) ?? []; track c) {
           <ion-segment-button [value]="c">
             <ion-label>{{ c }}</ion-label>
           </ion-segment-button>
@@ -29,17 +33,18 @@
     </ion-toolbar>
   }
 
-  <ion-item lines="full">
+  <ion-item class="task-form-card" lines="none">
     <ion-input
       [(ngModel)]="newTask"
-      placeholder="Nueva tarea"
+      placeholder="Tarea"
       aria-label="Título de la nueva tarea"
     ></ion-input>
     <ion-select
       [(ngModel)]="newTaskCategory"
       interface="popover"
-      placeholder="Categoría"
-      aria-label="Categoría"
+      label="Categoría"
+      label-placement="stacked"
+      aria-label="Categoría de la nueva tarea"
     >
       @for (cat of categoryPresets; track cat) {
         <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
@@ -48,28 +53,46 @@
     <ion-button slot="end" (click)="addTask()">Agregar</ion-button>
   </ion-item>
 
-  <ion-list>
+  <ion-list class="task-list" lines="none">
     @for (task of (filteredTasks$ | async) ?? []; track task.id) {
-      <ion-item>
+      <ion-item class="task-card-item" lines="none">
         <ion-checkbox
           slot="start"
           [checked]="task.completed"
-          (ionChange)="toggleTask(task.id)"
-          [attr.aria-label]="'Completar ' + task.title"
+          (ionChange)="onCompletedChange(task, $event)"
+          [attr.aria-label]="'Marcar completada: ' + task.title"
         >
         </ion-checkbox>
 
-        <ion-label [class.done]="task.completed">
-          {{ task.title }}
+        <ion-label class="ion-text-wrap task-row-label">
+          <div class="task-title-line">
+            <h2
+              [class.done]="task.completed"
+              class="ion-no-margin task-title-text"
+            >
+              {{ task.title }}
+            </h2>
+            <button
+              type="button"
+              class="category-badge-btn"
+              (click)="openChangeCategory(task)"
+              [attr.aria-label]="
+                'Categoría: ' + task.category + '. Tocar para cambiar'
+              "
+            >
+              <ion-badge [class]="badgeClassForCategory(task.category)">{{
+                task.category
+              }}</ion-badge>
+            </button>
+          </div>
         </ion-label>
-        <ion-badge slot="end" color="medium">{{ task.category }}</ion-badge>
 
-        <ion-button color="danger" (click)="deleteTask(task.id)">
+        <ion-button slot="end" color="danger" (click)="deleteTask(task.id)">
           Eliminar
         </ion-button>
       </ion-item>
     } @empty {
-      <ion-item lines="none">
+      <ion-item class="task-list-empty" lines="none">
         <ion-label color="medium">No hay tareas en este filtro.</ion-label>
       </ion-item>
     }

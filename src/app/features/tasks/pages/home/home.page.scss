@@ -1,4 +1,198 @@
-ion-label.done {
+/* ---------- Layout página (fondo + listas tipo tarjeta, diseño referencia) ---------- */
+:host {
+  display: block;
+}
+
+ion-content.task-page-content {
+  --background: #f0f2f6;
+}
+
+/* Formulario alta: tarjeta como el listado */
+ion-item.task-form-card {
+  --background: #ffffff;
+  --border-radius: 12px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --inner-padding-end: 0;
+  --min-height: 72px;
+  margin: 12px 12px 8px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+/* Lista: sin líneas full-bleed; tarjetas separadas */
+ion-list.task-list {
+  --background: transparent;
+  background: transparent;
+  padding: 4px 12px 28px;
+  margin: 0;
+}
+
+ion-list.task-list ion-item.task-card-item {
+  --background: #ffffff;
+  --border-radius: 12px;
+  --padding-start: 12px;
+  --padding-end: 8px;
+  --inner-padding-end: 4px;
+  --inner-border-width: 0;
+  --min-height: 64px;
+  --align-items: center;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+ion-list.task-list ion-item.task-card-item:last-of-type {
+  margin-bottom: 0;
+}
+
+ion-list.task-list ion-item.task-list-empty {
+  --background: transparent;
+  box-shadow: none;
+  border: none;
+  margin: 24px 8px;
+}
+
+/* ---------- Filtro: ion-segment responsive ---------- */
+
+.filter-toolbar {
+  --min-height: 52px;
+  --padding-start: max(12px, env(safe-area-inset-left));
+  --padding-end: max(12px, env(safe-area-inset-right));
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.filter-toolbar::part(background),
+.filter-toolbar {
+  contain: layout style;
+}
+
+/* El segmento ocupa el ancho del content y el scroll horizontal queda dentro */
+.filter-toolbar ion-segment.filter-segment {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: 0;
+}
+
+/* Scrollable: Ionic ya pone overflow-x; evitamos que el host empuje el viewport */
+.filter-toolbar ion-segment.filter-segment::part(native) {
+  max-width: 100%;
+}
+
+.filter-toolbar ion-segment-button {
+  flex: 0 0 auto;
+  min-width: min-content;
+  max-width: 40vw;
+}
+
+.filter-toolbar ion-segment-button ion-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 576px) {
+  .filter-toolbar {
+    --padding-start: max(8px, env(safe-area-inset-left));
+    --padding-end: max(8px, env(safe-area-inset-right));
+  }
+
+  .filter-toolbar ion-segment-button {
+    --padding-start: 10px;
+    --padding-end: 10px;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Fila título + badge en la misma línea (referencia tipo tarjeta) */
+.task-row-label {
+  width: 100%;
+  margin: 0;
+}
+
+.task-title-line {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.task-title-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ion-text-color, #1e293b);
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.task-title-text.done {
   text-decoration: line-through;
   opacity: 0.75;
+}
+
+.category-badge-btn {
+  flex: 0 0 auto;
+  align-self: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  border-radius: 12px;
+}
+
+.category-badge-btn:focus-visible {
+  outline: 2px solid var(--ion-color-primary, #3880ff);
+  outline-offset: 2px;
+}
+
+/* Badges categoría: pastillas claras (tipo diseño referencia) */
+ion-badge.cat-badge-trabajo {
+  --background: #dcfce7;
+  --color: #166534;
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+ion-badge.cat-badge-personal {
+  --background: #dbeafe;
+  --color: #1d4ed8;
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+ion-badge.cat-badge-general {
+  --background: #ffedd5;
+  --color: #c2410c;
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+ion-badge.cat-badge-otra {
+  --background: #f1f5f9;
+  --color: #475569;
+  font-weight: 600;
+  font-size: 0.72rem;
+  padding: 5px 10px;
+  border-radius: 999px;
 }

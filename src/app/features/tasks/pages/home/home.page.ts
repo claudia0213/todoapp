@@ -1,12 +1,16 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
+  ActionSheetController,
   IonBadge,
   IonButton,
   IonCheckbox,
@@ -23,8 +27,8 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
-import { FeatureFlagsService } from '../../../../core/services/feature-flags.service';
 import { TASK_CATEGORY_PRESETS } from '../../../../core/constants/task-categories';
+import { Task } from '../../models/task.model';
 import { TaskService } from '../../services/task.service';
 
 @Component({
@@ -55,24 +59,41 @@ import { TaskService } from '../../services/task.service';
 })
 export class HomePage implements OnInit {
   private readonly taskService = inject(TaskService);
-  readonly featureFlags = inject(FeatureFlagsService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly actionSheetCtrl = inject(ActionSheetController);
 
   readonly categoryPresets = TASK_CATEGORY_PRESETS;
 
   newTask = '';
   newTaskCategory: string = TASK_CATEGORY_PRESETS[0];
 
+  /** Valor del `ion-segment` (sincronizado con el servicio; Ionic actualiza mal solo con `async`). */
+  segmentFilter: string = 'all';
+
   readonly filteredTasks$ = this.taskService.filteredTasks$;
-  readonly categoryFilter$ = this.taskService.categoryFilter$;
-  readonly distinctCategories$ = this.taskService.distinctCategories$;
+  readonly filterSegmentCategories$ = this.taskService.filterSegmentCategories$;
+  readonly hasTasks$ = this.taskService.hasTasks$;
+
+  constructor() {
+    this.taskService.categoryFilter$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((v) => {
+        this.segmentFilter = v === 'all' ? 'all' : v;
+        this.cdr.markForCheck();
+      });
+  }
 
   ngOnInit(): void {
     this.taskService.setCategoryFilter('all');
   }
 
-  onFilterChange(ev: CustomEvent): void {
-    const v = (ev.detail as { value: string }).value;
-    this.taskService.setCategoryFilter(v === 'all' ? 'all' : String(v));
+  onFilterSegmentChange(ev: CustomEvent): void {
+    const raw = (ev.detail as { value?: string }).value;
+    const v = raw === 'all' || raw == null || raw === '' ? 'all' : String(raw);
+    this.taskService.setCategoryFilter(v);
+    this.segmentFilter = v === 'all' ? 'all' : v;
+    this.cdr.markForCheck();
   }
 
   addTask(): void {
@@ -86,16 +107,56 @@ export class HomePage implements OnInit {
       category: this.newTaskCategory || 'general',
     });
     this.newTask = '';
+    this.cdr.markForCheck();
   }
 
-  toggleTask(id: string): void {
-    const t = this.taskService.getById(id);
-    if (t) {
-      this.taskService.update(id, { completed: !t.completed });
+  /** Usa el estado del checkbox de Ionic (`detail.checked`), no un toggle manual. */
+  onCompletedChange(task: Task, ev: Event): void {
+    const checked = (ev as CustomEvent<{ checked: boolean }>).detail.checked;
+    this.taskService.update(task.id, { completed: checked });
+    this.cdr.markForCheck();
+  }
+
+  /** Reclasificar: selector solo al crear; aquí se elige categoría vía action sheet. */
+  async openChangeCategory(task: Task): Promise<void> {
+    const cats = this.categoryOptionsFor(task);
+    const sheet = await this.actionSheetCtrl.create({
+      header: 'Elegir categoría',
+      buttons: [
+        ...cats.map((cat) => ({
+          text: cat,
+          handler: () => {
+            this.taskService.update(task.id, { category: cat });
+            this.cdr.markForCheck();
+          },
+        })),
+        { text: 'Cancelar', role: 'cancel' },
+      ],
+    });
+    await sheet.present();
+  }
+
+  private categoryOptionsFor(task: Task): string[] {
+    const set = new Set<string>([...this.categoryPresets, task.category]);
+    return Array.from(set).filter(Boolean).sort();
+  }
+
+  /** trabajo → verdes, personal → azules, general → naranjas; otras → neutro. */
+  badgeClassForCategory(category: string): string {
+    switch (category.toLowerCase()) {
+      case 'trabajo':
+        return 'cat-badge-trabajo';
+      case 'personal':
+        return 'cat-badge-personal';
+      case 'general':
+        return 'cat-badge-general';
+      default:
+        return 'cat-badge-otra';
     }
   }
 
   deleteTask(id: string): void {
     this.taskService.delete(id);
+    this.cdr.markForCheck();
   }
 }
