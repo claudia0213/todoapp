@@ -16,6 +16,7 @@ import {
   IonCheckbox,
   IonContent,
   IonHeader,
+  IonIcon,
   IonInput,
   IonItem,
   IonLabel,
@@ -45,6 +46,7 @@ import { TaskService } from '../../services/task.service';
     IonCheckbox,
     IonContent,
     IonHeader,
+    IonIcon,
     IonInput,
     IonItem,
     IonLabel,
@@ -64,6 +66,13 @@ export class HomePage implements OnInit {
   private readonly actionSheetCtrl = inject(ActionSheetController);
 
   readonly categoryPresets = TASK_CATEGORY_PRESETS;
+
+  /** Popover compacto + alineado al select para que no invada el margen derecho. */
+  readonly categorySelectPopoverOpts = {
+    cssClass: 'category-select-popover-compact',
+    side: 'bottom',
+    alignment: 'end',
+  };
 
   newTask = '';
   newTaskCategory: string = TASK_CATEGORY_PRESETS[0];

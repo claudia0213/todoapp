@@ -1,23 +1,12 @@
-# To-Do List — Prueba técnica (Ionic + Angular + Cordova)
+# To-Do List — prueba técnica
 
-Aplicación móvil híbrida para gestionar tareas: alta con categoría, completar, eliminar, reclasificar (action sheet), filtro por categoría, persistencia local y opción de **Firebase Remote Config** como feature flag. Incluye proyecto **Cordova** para Android e iOS.
-
-> **Repositorio público:** sustituye esta línea por el enlace a tu repo en GitHub/GitLab cuando lo publiques.
+Lo armé con **Ionic**, **Angular** y **Cordova** para cumplir el enunciado: lista de tareas con categorías, persistencia local, filtro, empaquetado móvil y **Firebase Remote Config** como base de feature flags.
 
 ---
 
-## Requisitos previos
+## Cómo levantarlo en tu máquina
 
-| Herramienta | Uso |
-|-------------|-----|
-| **Node.js** (LTS recomendado, p. ej. 20.x) | Build y scripts npm |
-| **npm** | Dependencias |
-| **Android Studio** + SDK + `ANDROID_HOME` | Generar APK / ejecutar en Android |
-| **macOS + Xcode** | Generar IPA / plataforma iOS |
-
----
-
-## Instalación y ejecución en local
+Necesitas **Node** (yo usé una LTS tipo 20.x), **npm**, y si quieres APK, **Android Studio** con el SDK y `ANDROID_HOME` bien puesto. Para IPA hace falta **Mac + Xcode**.
 
 ```bash
 git clone https://github.com/claudia0213/todoapp.git
@@ -26,117 +15,107 @@ npm install
 npm start
 ```
 
-Abre el navegador en la URL que indique la consola (por defecto suele ser `http://localhost:4200/`). La ruta inicial redirige a `/home`.
+Cuando arranque, abre la URL que te salga en consola (casi siempre `http://localhost:4200/`). Entra en `/home` si no te redirige solo.
 
-### Otros comandos útiles
 
-| Comando | Descripción |
-|---------|-------------|
-| `npm run build` | Build web (configuración por defecto del proyecto) |
-| `npm run build:web` | Build de **producción** (salida en `www/`, usada por Cordova) |
-| `npm test` | Tests unitarios (Karma) |
-| `npm run lint` | ESLint |
-
----
-
-## Funcionalidades implementadas
-
-- **Agregar** tarea con título y categoría (`general`, `trabajo`, `personal` por defecto).
-- **Completar** con checkbox (sincronizado con el estado persistido).
-- **Eliminar** tarea.
-- **Categorizar** en el alta; **reclasificar** tocando el badge de categoría (menú inferior).
-- **Almacenamiento local** (`localStorage`, clave `todoApp.tasks`) mediante capa de infraestructura.
-- **Filtrado por categoría** con segmento (visible solo cuando hay al menos una tarea).
-- **UI** tipo tarjetas, badges con color por categoría, layout responsive del filtro.
-
-Documentación ampliada de estudio y mapeo requisito → código: **`PRUEBA_TECNICA_PASO_A_PASO.md`**.
+| Comando | Para qué lo uso |
+|---------|-----------------|
+| `npm run build` | Build web normal |
+| `npm run build:web` | Producción → carpeta `www/` (lo que come Cordova) |
+| `npm test` | Tests con Karma |
+| `npm run lint` | Pasar el linter |
 
 ---
 
-## Arquitectura (resumen)
+## Qué hace la app
 
-Se separa **dominio**, **aplicación**, **infraestructura** y **presentación** dentro del feature `tasks`:
+- Dar de alta una tarea con **título** y **categoría** (por defecto: general, trabajo, personal).
+- **Marcar como hecha** con el checkbox.
+- **Borrar** con el botón.
+- **Cambiar categoría** después: tocas el badge y eliges en el menú que sale abajo.
+- Todo se guarda en **`localStorage`** (clave `todoApp.tasks`). La parte de disco la encapsulé en un repositorio para no mezclar eso con la UI.
+- **Filtro por categoría** con el segmento arriba; solo aparece cuando ya hay al menos una tarea.
+- La lista la dejé con **tarjetas** y colores distintos por tipo de categoría.
 
-| Capa | Contenido |
-|------|-----------|
-| Dominio | `src/app/features/tasks/domain/` — entidad `Task`, reglas de filtro puras, puerto `TaskRepositoryPort`, token `TASK_REPOSITORY` |
-| Aplicación | `src/app/features/tasks/services/task.service.ts` — estado reactivo y CRUD |
-| Infraestructura | `src/app/features/tasks/infrastructure/local-task.repository.ts` — `localStorage` |
-| Presentación | `src/app/features/tasks/pages/home/` — Ionic |
 
-El enlace **implementación ↔ abstracción** está en `src/main.ts`:
+---
+
+## Cómo organicé el código (resumen)
+
+No es una arquitectura enorme, pero sí separé responsabilidades:
+
+| Capa | Dónde |
+|------|--------|
+| Dominio | `src/app/features/tasks/domain/` — modelo de tarea, reglas de filtro sin RxJS, interfaz del repo |
+| Casos de uso / estado | `src/app/features/tasks/services/task.service.ts` |
+| Persistencia | `src/app/features/tasks/infrastructure/local-task.repository.ts` |
+| Pantalla | `src/app/features/tasks/pages/home/` |
+
+En `src/main.ts` cableé el repo concreto así:
 
 ```typescript
 { provide: TASK_REPOSITORY, useClass: LocalTaskRepository }
 ```
 
-Así se puede sustituir el almacenamiento en tests o en el futuro sin tocar la lógica de la pantalla.
+Así en tests pude mockear el puerto sin tocar el servicio.
 
 ---
 
-## Firebase y Remote Config
+## Firebase (opcional pero pedido en la prueba)
 
-1. Crea un proyecto en [Firebase Console](https://console.firebase.google.com/).
-2. Añade una app **Web** y copia la configuración.
-3. Pega los valores en `src/environments/environment.ts` y `environment.prod.ts` (sustituye todos los `REPLACE_ME`).
-4. En **Remote Config**, crea un parámetro booleano **`show_category_filter`** (valor por defecto el que prefieras). El servicio `FeatureFlagsService` lo lee al arrancar (`provideAppInitializer` en `main.ts`).
+1. Creas proyecto en [Firebase Console](https://console.firebase.google.com/).
+2. Agregas app **Web** y copias el objeto de config.
+3. Pegas los valores en `src/environments/environment.ts` y `environment.prod.ts` (reemplazas todos los `REPLACE_ME`).
+4. En Remote Config defines un booleano **`show_category_filter`**. La app lo lee al iniciar (`FeatureFlagsService` + `provideAppInitializer`).
 
-Si dejas `REPLACE_ME` en `apiKey`, la app **no** inicializa Firebase y los flags quedan en valores por defecto; la app sigue siendo usable en local.
+Si no configuras Firebase, la app **sigue andando** en local; simplemente no llama al SDK (dejé el placeholder a propósito para no subir claves al repo).
 
 ---
 
-## Cordova (Android e iOS)
+## Cordova y binarios
 
-El proyecto incluye `config.xml`, plataformas **android** e **ios** (según lo generado en tu entorno) y scripts en `package.json`.
+En el repo van `config.xml`, scripts en `package.json` y las carpetas de plataforma según lo que hayas generado en tu PC.
 
 ```bash
-npm run cordova:prepare    # build web producción + cordova prepare
+npm run cordova:prepare
 npm run cordova:run:android
 npm run cordova:build:android
 npm run cordova:build:android:release
-npm run cordova:build:ios   # requiere macOS para compilar
+npm run cordova:build:ios
 ```
 
-- **APK (debug):** suele generarse bajo `platforms/android/app/build/outputs/apk/`.
-- **IPA:** en Mac, tras el build, abre el workspace en Xcode, firma, **Product → Archive** y exporta.
+El **IPA** en la práctica lo compilas en Mac con Xcode después del `cordova build ios`. El APK debug suele quedar en `platforms/android/app/build/outputs/apk/`.
 
-Instrucciones breves para copiar binarios a una carpeta de entrega: **`entregables/README.txt`**.
+Para acordarme dónde copiar los `.apk` / `.ipa` para la entrega, dejé notas en **`entregables/README.txt`**.
 
 ---
 
-## Optimización y calidad
+## Rendimiento (lo que puedo justificar si preguntan)
 
-- Rutas con **lazy loading** (`loadComponent`).
-- **`ChangeDetectionStrategy.OnPush`** en la página principal.
+- Rutas en **lazy** con `loadComponent`.
+- La home va con **OnPush** y `markForCheck` donde hace falta con Ionic.
 - Listas con **`@for`** y **`track`** por `id`.
-- Streams con **`shareReplay`** donde evita recomputar.
-- Remote Config cargado **una vez** al inicio.
-- Tests: `npm test` (el spec de `HomePage` incluye stub del repositorio).
+- Algunos streams con **`shareReplay`** para no recalcular de más.
+- Remote Config se pide **una vez** al arranque.
 
-Para la defensa oral o escrita puedes profundizar en trade-offs (por qué `localStorage` frente a IndexedDB, límites de Remote Config en Web, etc.) usando también `PRUEBA_TECNICA_PASO_A_PASO.md`.
-
----
-
-## Entrega (checklist sugerido)
-
-- [ ] Repositorio **Git público** con historial razonable.
-- [ ] Este **README** actualizado (URL del repo, nombre del proyecto si cambia).
-- [ ] **Capturas o video** de: alta, completar, borrar, filtro, reclasificar, (opcional) Remote Config activo.
-- [ ] **APK / IPA** generados y probados, según exija la convocatoria.
-- [ ] Credenciales Firebase en `environment` si deben evaluar el flag en vivo (o aclarar en el README que se entrega en modo placeholder).
+Si me preguntan por qué no IndexedDB o por límites de Remote Config en web, tengo borrador en el `.md` de arriba.
 
 ---
 
-## Stack principal
+## Antes de mandar la entrega (mi checklist)
 
-- **Angular** 20.x  
-- **Ionic** Angular 8.x  
-- **Apache Cordova** (Android / iOS)  
-- **Firebase** (SDK JS, Remote Config)  
-- **TypeScript** 5.9.x  
+- [ ] Repo **público** y con commits que se entiendan.
+- [ ] URL del clone en este README bien puesta.
+- [ ] Capturas o un **video** corto mostrando flujo completo.
+- [ ] **APK** (y **IPA** si lo piden) probados en dispositivo.
+- [ ] Firebase con datos reales solo si lo evalúan en vivo; si no, lo aclaro en el correo o en la entrega.
 
 ---
 
-## Licencia y autor
+## Tecnologías
 
-Proyecto generado para una **prueba técnica**. realizado por Claudia Ariza
+Angular 20 · Ionic 8 (Angular) · Cordova (Android / iOS) · Firebase JS (Remote Config) · TypeScript 5.9
+
+---
+
+**Autora:** Claudia Ariza — proyecto para prueba técnica. 

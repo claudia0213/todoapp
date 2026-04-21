@@ -35,3 +35,15 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+/* Ion-select (popover): compacto y acotado al viewport (evita salirse por la derecha) */
+ion-popover.category-select-popover-compact {
+  --width: min(112px, calc(100vw - max(24px, env(safe-area-inset-left)) - max(24px, env(safe-area-inset-right))));
+  --max-width: calc(100vw - 24px);
+  --min-width: 0;
+}
+
+ion-popover.category-select-popover-compact ion-select-popover ion-item {
+  --min-height: 42px;
+  font-size: 0.875rem;
+}

@@ -7,6 +7,10 @@ import {
   PreloadAllModules,
 } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { addOutline, trashOutline } from 'ionicons/icons';
+
+addIcons({ addOutline, trashOutline });
 
 import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';

@@ -34,23 +34,35 @@
   }
 
   <ion-item class="task-form-card" lines="none">
-    <ion-input
-      [(ngModel)]="newTask"
-      placeholder="Tarea"
-      aria-label="Título de la nueva tarea"
-    ></ion-input>
-    <ion-select
-      [(ngModel)]="newTaskCategory"
-      interface="popover"
-      label="Categoría"
-      label-placement="stacked"
-      aria-label="Categoría de la nueva tarea"
-    >
-      @for (cat of categoryPresets; track cat) {
-        <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
-      }
-    </ion-select>
-    <ion-button slot="end" (click)="addTask()">Agregar</ion-button>
+    <div class="task-form-inner">
+      <ion-input
+        class="task-form-input"
+        [(ngModel)]="newTask"
+        placeholder="Tarea"
+        aria-label="Título de la nueva tarea"
+      ></ion-input>
+      <ion-select
+        class="task-category-select"
+        [(ngModel)]="newTaskCategory"
+        interface="popover"
+        [interfaceOptions]="categorySelectPopoverOpts"
+        label="Categoría"
+        label-placement="floating"
+        aria-label="Categoría de la nueva tarea"
+      >
+        @for (cat of categoryPresets; track cat) {
+          <ion-select-option [value]="cat">{{ cat }}</ion-select-option>
+        }
+      </ion-select>
+      <ion-button
+        class="task-form-add-btn"
+        fill="clear"
+        (click)="addTask()"
+        aria-label="Agregar tarea"
+      >
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </div>
   </ion-item>
 
   <ion-list class="task-list" lines="none">
@@ -87,8 +99,15 @@
           </div>
         </ion-label>
 
-        <ion-button slot="end" color="danger" (click)="deleteTask(task.id)">
-          Eliminar
+        <ion-button
+          slot="end"
+          fill="clear"
+          color="danger"
+          class="task-delete-btn"
+          (click)="deleteTask(task.id)"
+          aria-label="Eliminar tarea"
+        >
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
         </ion-button>
       </ion-item>
     } @empty {

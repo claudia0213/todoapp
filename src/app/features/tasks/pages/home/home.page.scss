@@ -13,10 +13,61 @@ ion-item.task-form-card {
   --padding-start: 12px;
   --padding-end: 12px;
   --inner-padding-end: 0;
-  --min-height: 72px;
+  --inner-padding-start: 0;
+  --min-height: auto;
   margin: 12px 12px 8px;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
   border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+/* Fila alta: más ancho para ion-select; agregar solo icono */
+.task-form-inner {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 0 8px;
+}
+
+.task-form-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.task-category-select {
+  /* Ancho fijo: deja casi todo el espacio horizontal al campo "Tarea" */
+  flex: 0 0 100px;
+  width: 100px;
+  min-width: 100px;
+  max-width: 100px;
+}
+
+.task-form-add-btn {
+  flex: 0 0 auto;
+  margin: 0;
+  align-self: center;
+  --padding-start: 6px;
+  --padding-end: 6px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.task-form-add-btn ion-icon {
+  font-size: 1.65rem;
+}
+
+.task-delete-btn {
+  margin-inline-start: 2px;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.task-delete-btn ion-icon {
+  font-size: 1.35rem;
 }
 
 ion-list.task-list {
