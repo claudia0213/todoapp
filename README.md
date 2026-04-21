@@ -90,7 +90,7 @@ Para acordarme dónde copiar los `.apk` / `.ipa` para la entrega, dejé notas en
 
 ---
 
-## Rendimiento (lo que puedo justificar si preguntan)
+## Rendimiento 
 
 - Rutas en **lazy** con `loadComponent`.
 - La home va con **OnPush** y `markForCheck` donde hace falta con Ionic.
@@ -98,7 +98,12 @@ Para acordarme dónde copiar los `.apk` / `.ipa` para la entrega, dejé notas en
 - Algunos streams con **`shareReplay`** para no recalcular de más.
 - Remote Config se pide **una vez** al arranque.
 
-Si me preguntan por qué no IndexedDB o por límites de Remote Config en web, tengo borrador en el `.md` de arriba.
+## Decisiones técnicas
+
+- Se utilizó `localStorage` en lugar de IndexedDB por simplicidad y rapidez de implementación, dado el alcance de la prueba.
+- Se aplicó una arquitectura por capas para desacoplar la lógica de negocio de la infraestructura.
+- Firebase Remote Config se integró como mecanismo de feature flags para simular control remoto de funcionalidades.
+- Se eligió Cordova por requerimiento del enunciado, aunque alternativas modernas como Capacitor podrían simplificar el proceso.
 
 ---
 
